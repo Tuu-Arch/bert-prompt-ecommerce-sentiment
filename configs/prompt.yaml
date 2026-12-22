@@ -1,0 +1,19 @@
+model_name: bert-base-chinese
+max_length: 128
+batch_size: 16
+epochs: 5
+learning_rate: 2.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.1
+seed: 42
+patience: 2
+data_dir: data/processed
+output_dir: outputs/e2
+
+# 人工模板：{text} 为评论正文，[MASK] 为标签词预测位置
+template: "评论：{text}。总的来说，这条评论让人感到[MASK]。"
+
+# 标签词映射：每个标签词必须是 bert-base-chinese 的单个 token
+label_words:
+  "0": ["差", "烂", "坏"]
+  "1": ["好", "棒", "赞"]

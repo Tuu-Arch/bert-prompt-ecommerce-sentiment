@@ -1,0 +1,56 @@
+{
+  "upstream_repo": "https://github.com/tyqiangz/multilingual-sentiment-datasets",
+  "upstream_commit": "0f4d140251eda600db2be6ecd8f92dce454be2b7",
+  "seed": 42,
+  "upstream_rows": {
+    "train": 120000,
+    "val": 3000,
+    "test": 3000
+  },
+  "upstream_label_counts": {
+    "negative": 42000,
+    "neutral": 42000,
+    "positive": 42000
+  },
+  "cross_split_dedup": "exact match on html.unescape + collapsed whitespace + strip; priority test > val > train",
+  "rows_removed_by_global_dedup": 2701,
+  "rows_after_dedup": {
+    "train": 117319,
+    "val": 2982,
+    "test": 2998
+  },
+  "label_counts_after_dedup": {
+    "neutral": 41492,
+    "positive": 41192,
+    "negative": 40615
+  },
+  "sampled_rows": 12000,
+  "sampled_label_counts": {
+    "0": 4000,
+    "1": 4000,
+    "2": 4000
+  },
+  "sampled_split_counts": {
+    "train": 9000,
+    "test": 1500,
+    "val": 1500
+  },
+  "sampled_split_x_label": {
+    "0": {
+      "test": 500,
+      "train": 3000,
+      "val": 500
+    },
+    "1": {
+      "test": 500,
+      "train": 3000,
+      "val": 500
+    },
+    "2": {
+      "test": 500,
+      "train": 3000,
+      "val": 500
+    }
+  },
+  "output": "D:\\GitHub\\bert-prompt-ecommerce-sentiment\\data\\raw\\amazon_zh_reviews_12k.csv"
+}

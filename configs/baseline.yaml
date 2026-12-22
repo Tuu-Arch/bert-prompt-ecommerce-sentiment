@@ -1,0 +1,12 @@
+model_name: bert-base-chinese
+num_labels: 2
+max_length: 128
+batch_size: 16
+epochs: 5
+learning_rate: 2.0e-5
+weight_decay: 0.01
+warmup_ratio: 0.1
+seed: 42
+patience: 2
+data_dir: data/processed
+output_dir: outputs/baseline
