@@ -1,8 +1,8 @@
 # 基于 BERT Prompt 微调的电商评论情感极性分析
 
-> **文档状态：论文初稿（已按 Apache-2.0 公开数据重跑 E1/E2 并填入新结果；第 1–2 章部分理论和文献仍待补充）**
+> **文档状态：论文初稿（全文正文、数据来源、E1/E2 结果与结论均已完成；按学校模板排版前请核对封面、页眉页脚和参考文献格式）**
 >
-> 本文件是毕业论文的章节框架与初稿文本。标注【待补充】【待确认】【待实验】的内容尚未完成，不得直接作为定稿提交。
+> 本文件是毕业论文的 Markdown 初稿，Word 版本由同一内容生成，二者正文口径一致。
 >
 > 当前数据为 `tyqiangz/multilingual-sentiment-datasets` 的 Apache-2.0 中文 Amazon 评论抽样版本（固定 commit，seed=42）；已删除旧版来源不明的 `jd_reviews_10k.csv` 与其旧结果。新 E1/E2 的结果分别来自 `outputs/e1/result.json` 与 `outputs/e2/result.json`。
 
@@ -46,11 +46,13 @@ Both E1 and E2 achieve their best validation Macro-F1 at epoch 2 (0.9380 and 0.9
 
 ### 1.3 国内外研究现状
 
-【待补充：按以下三条线索各引用 2–4 篇文献，并核对作者、出处、年份】
+Vaswani 等提出的 Transformer 用自注意力替代循环结构，为大规模预训练语言模型提供了基础[1]。Devlin 等提出的 BERT 采用双向 Transformer 编码器和掩码语言模型（Masked Language Modeling，MLM）预训练目标，再以统一架构微调多种下游任务[2]。针对中文，Cui 等指出直接对字或子词随机掩码会割裂中文词语边界，于是提出全词掩码（Whole Word Masking）预训练，在保持语义单元完整性的同时提升了中文预训练模型的表现[3]。这些工作说明，预训练—微调范式能够把通用语言知识迁移到标注样本有限的任务，但全量微调需要更新整个模型。
 
-1. **预训练语言模型与中文 BERT**：Transformer、BERT 及中文全词掩码 BERT。
-2. **Prompt 学习与参数高效微调**：Hard Prompt、Prompt Tuning、Prefix-Tuning、P-Tuning / P-Tuning v2，区分“模板 / 标签词”路线与“连续提示”路线。
-3. **中文情感分析与电商评论**：中文情感分类任务、常用数据集和评价指标。
+在 Prompt 学习方面，Petroni 等发现预训练语言模型中的知识可以通过完形填空式提示被直接抽取[4]；Schick 与 Schütze 的 PET 将文本分类改写成掩码位置预测，用人工模板和标签词在不更新或少量更新参数的情况下实现小样本分类[5]；Gao 等提出 LM-BFF，进一步研究模板和示例的自动构造[6]。与离散的 Hard Prompt 不同，Li 与 Liang 的 Prefix-Tuning 在每层输入前引入可学习的连续前缀[7]，Lester 等的 Prompt Tuning 只在输入端学习软提示[8]，Liu 等的 P-Tuning v2 在各层加入可学习提示并在多尺度任务上验证其有效性[9]；Houlsby 等则通过适配器模块减少可训练参数[10]。这些研究为“用更少的任务特定参数适配预训练模型”提供了多条路线，但 Hard Prompt 的效果与开销仍取决于模板、标签词及实现方式，需要基于具体数据和任务做对照实验。
+
+中文情感分析方面，Tan 与 Zhang 较早对中文文档的情感分类进行了实证研究，讨论了特征选择和分类器的表现[11]。中文电商评论通常较短、口语化强、表达含蓄，且可能包含转折、反讽和混合情感，因此词级特征、传统分类器和预训练模型在该任务上的表现有各自的研究价值。近年来公开多语言评论语料也为跨语言情感分析提供了统一基准，Keung 等发布的 Multilingual Amazon Reviews 语料覆盖多种语言，并提供星级评分作为弱监督标签[12]。公开语料仓库进一步将这些评论整理为三分类版本[13]，为可复现实验提供了便利。
+
+综上所述，预训练语言模型、Prompt 学习和中文情感分析已有丰富积累，但仍有以下问题值得在本科毕设中验证：在相同中文评论数据和基座上，人工模板加标签词映射的 Hard Prompt 是否能优于全量微调？其优势是否来自更均衡的错误分布？它是否真的减少可训练参数和训练时间？本文以可追溯、许可明确的公开语料和统一的实验口径对这些具体问题进行实证回答。
 
 ### 1.4 研究内容与目标
 
@@ -78,24 +80,34 @@ Both E1 and E2 achieve their best validation Macro-F1 at epoch 2 (0.9380 and 0.9
 
 ### 2.1 Transformer 与 BERT
 
-【待补充：介绍 Transformer 编码器结构、BERT 的掩码语言模型（MLM）预训练目标、[CLS] 表示与微调方式】
+Transformer 由编码器和解码器组成，其中编码器由多层相同的模块堆叠而成。每层主要包括多头自注意力（Multi-Head Self-Attention）和前馈神经网络，并配合残差连接与层归一化。自注意力通过查询、键、值向量计算序列中任意两个位置的相关性，使模型能够直接建模长距离依赖；多头机制则允许模型在不同表示子空间中同时关注不同的位置关系。由于自注意力本身不包含顺序信息，模型还需要加入位置编码。
+
+BERT 只使用 Transformer 的编码器部分，并在大规模无标注语料上进行预训练。其核心预训练目标之一是掩码语言模型：随机选取输入序列中约 15% 的 token，其中大部分替换为 `[MASK]`，模型根据左右双向上下文预测被掩码位置原来的 token。BERT 还可使用下一句预测（Next Sentence Prediction，NSP）辅助预训练。经过预训练后，输入序列最前面的 `[CLS]` 位置输出汇总了序列级表示，在情感分类中通常将其接入线性分类层。
+
+在下游微调阶段，分类头通常由 Dropout 和线性层组成，输出维度等于类别数，使用交叉熵损失端到端训练。本文 E1 使用 Hugging Face Transformers 的 `AutoModelForSequenceClassification`，加载 `bert-base-chinese` 后以 `[CLS]` 的池化表示接二分类头，并更新包括词嵌入、各层注意力和前馈网络在内的全部参数。
 
 ### 2.2 中文预训练模型
 
-【待补充：介绍中文 BERT 及全词掩码（Whole Word Masking）预训练。本文最终基座模型选用 `bert-base-chinese`。】
+中文没有天然的空格分词，早期 BERT 模型通常采用字级或 WordPiece 子词方式处理中文文本。Google 发布的 `bert-base-chinese` 是在中文维基百科等中文语料上训练的 BERT-base 模型，通常为 12 层 Transformer 编码器、隐藏维度 768、12 个注意力头、约 1.1 亿参数，词表覆盖大量汉字与子词。`bert-base-chinese` 被 Hugging Face、PaddleNLP 等生态广泛支持，便于复现实验，因此本文将其作为 E1 与 E2 的共享基座。
+
+全词掩码（Whole Word Masking，WWM）是中文预训练的重要改进。中文文本按 WordPiece 处理后，一个完整词语可能被拆成多个子词；若按原始 BERT 的做法以子词为单位随机掩码，同一个词可能仅部分字符被遮蔽，模型可借助剩余字符轻易还原，降低预训练难度。Cui 等提出的全词掩码在确定掩码位置时以完整词语为单位，将同一词的所有子词一并掩码，从而促使模型学习更高层的词语和语义表示[3]。需要注意，预训练掩码策略是模型发布时的属性，本文使用公开的 `bert-base-chinese` 权重，不重新进行预训练，也不对其进行结构修改；WWM 主要作为理解中文 BERT 预训练背景的相关工作介绍。
 
 ### 2.3 Prompt 微调
 
-【待补充：介绍 Prompt 学习的基本思想，区分以下两条路线】
+Prompt 学习的基本思想是把下游任务改写成更接近语言模型预训练目标的形式。对于文本分类，可在原文中插入模板，把输入变成包含 `[MASK]` 的句子，再通过语言模型头在掩码位置上的概率分布判断类别。这种方法将“学习一个从文本表示到类别的分类器”部分转化为“选择什么样的提示和标签词”的问题。
+
+常见 Prompt 方法可分为两条路线：
 
 - **离散模板 + 标签词映射（Hard Prompt）**：在输入中插入人工设计的模板，将分类标签映射到标签词，通过标签词的概率完成预测。
 - **连续提示（Soft Prompt）**：Prompt Tuning、Prefix-Tuning、P-Tuning / P-Tuning v2 等，在输入端或各层引入可学习的连续向量。
 
 本文最终采用的主要 Prompt 微调方法是**离散模板 + 标签词映射（Hard Prompt）**；连续提示方法作为相关研究在文献综述中介绍，不纳入本轮实验。
 
+具体地，设输入评论为 \(x\)，模板变换后得到序列 \(x_{\text{prompt}}\)，其 `[MASK]` 位置的词表概率为 \(P(v \mid x_{\text{prompt}})\)。人工为每个类别 \(c\) 定义一个标签词集合 \(V_c\)，预测时将该集合内所有标签词的概率求和：\(P(y=c \mid x)=\sum_{v\in V_c}P(v \mid x_{\text{prompt}})\)，取概率和最大的类别。训练时本文使用每个类别的首个标签词作为监督目标，在掩码位置计算交叉熵损失。与使用连续可学习提示向量的 Prompt Tuning、Prefix-Tuning 和 P-Tuning v2 不同，Hard Prompt 本身不会减少 BERT 的可训练参数；它仍然更新整个 BERT 和语言模型输出头。因此本文将 Hard Prompt 与全量微调放在同一数据、同一基座下比较，并如实报告参数量、错误分布与训练开销，而不预设它必然具有参数效率优势。
+
 ### 2.4 本章小结
 
-【待补充】
+本章梳理了本文所用方法的理论基础：Transformer 的自注意力编码器为 BERT 提供了序列建模能力；BERT 的双向预训练与掩码语言模型使通用语言表示能够通过微调适配下游分类任务；中文全词掩码预训练针对中文子词特点改进了预训练目标；Prompt 微调则把分类任务转化为掩码位置的标签词预测问题。Hard Prompt 与连续提示在可训练参数和实现方式上存在区别，本文实验只采用 Hard Prompt，且两种对比模型均更新 BERT 全部参数。上述理论与方法为第 3 章的数据构建和第 4 章的 E1/E2 实验设计提供了依据。
 
 ---
 
@@ -103,7 +115,7 @@ Both E1 and E2 achieve their best validation Macro-F1 at epoch 2 (0.9380 and 0.9
 
 ### 3.1 数据来源、许可与抽样
 
-本文实验数据来自 GitHub 上许可证明确的公开中文评论数据集。上游仓库为 `tyqiangz/multilingual-sentiment-datasets`（<https://github.com/tyqiangz/multilingual-sentiment-datasets>），仓库根目录采用 **Apache License 2.0**，本地许可证副本保存于 `data/raw/LICENSE_APACHE-2.0.txt`。本文固定使用提交 `0f4d140251eda600db2be6ecd8f92dce454be2b7` 下的 `data/chinese/` 中文子集，其 `source` 字段均为 `amazon_reviews_multi`，即多语言亚马逊评论语料的中文部分（原始语料见 Keung 等，2020）。聚合仓库 README 声明其仅汇总各原始数据集，版权归原作者所有，因此本文同时记录聚合仓库、固定提交、许可证与原始来源字段。
+本文实验数据来自 GitHub 上许可证明确的公开中文评论数据集。上游仓库为 `tyqiangz/multilingual-sentiment-datasets`（<https://github.com/tyqiangz/multilingual-sentiment-datasets>），仓库根目录采用 **Apache License 2.0**，本地许可证副本保存于 `data/raw/LICENSE_APACHE-2.0.txt`。本文固定使用提交 `0f4d140251eda600db2be6ecd8f92dce454be2b7` 下的 `data/chinese/` 中文子集，其 `source` 字段均为 `amazon_reviews_multi`，即多语言亚马逊评论语料的中文部分（原始语料见文献[12]）。聚合仓库 README 声明其仅汇总各原始数据集，版权归原作者所有，因此本文同时记录聚合仓库、固定提交、许可证与原始来源字段。
 
 上游中文子集共 126,000 条：`train.csv` 120,000 条、`valid.csv` 3,000 条、`test.csv` 3,000 条；三个划分内 `negative / neutral / positive` 各占三分之一，原始标签均衡。原始 `text,label,source` 三列中没有缺失值或空文本。检查发现原始数据存在同一文本重复以及跨划分重叠，因此本文新增 `src/prepare_dataset.py` 完成以下可复现的构建步骤（随机种子 42）：
 
@@ -389,16 +401,21 @@ E2 同样在第 2 个 epoch 取得最佳验证 Macro-F1（精确值 0.9449986250
 
 ## 参考文献
 
-> 以下为方法相关与数据来源的初稿文献，最终格式需按学校要求并自行核对；第 1 章文献综述仍需补充。
+> 以下为正文引用的方法文献与数据来源，已按正文引用顺序编号；正式提交前请按学校要求核对作者、卷期、页码及参考文献格式。
 
-1. Devlin J, Chang M W, Lee K, et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding[C]. NAACL-HLT, 2019.
-2. Cui Y, Che W, Liu T, et al. Pre-training with Whole Word Masking for Chinese BERT[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2021.
-3. Li X L, Liang P. Prefix-Tuning: Optimizing Continuous Prompts for Generation[C]. ACL, 2021.
-4. Lester B, Al-Rfou R, Constant N. The Power of Scale for Parameter-Efficient Prompt Tuning[C]. EMNLP, 2021.
-5. Liu X, Ji K, Fu Y, et al. P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks[EB/OL]. arXiv:2110.07602, 2021.
-6. Houlsby N, Giurgiu A, Jastrzebski S, et al. Parameter-Efficient Transfer Learning for NLP[C]. ICML, 2019.
-7. Keung P, Lu Y, Szarvas G, et al. The Multilingual Amazon Reviews Corpus[C]. EMNLP, 2020: 4563–4570.
-8. tyqiangz. Multilingual Sentiment Datasets[CP/OL]. GitHub, commit 0f4d140251eda600db2be6ecd8f92dce454be2b7, Apache-2.0. <https://github.com/tyqiangz/multilingual-sentiment-datasets>.
+1. Vaswani A, Shazeer N, Parmar N, et al. Attention is All You Need[C]. Advances in Neural Information Processing Systems, 2017: 5998–6008.
+2. Devlin J, Chang M W, Lee K, et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding[C]. NAACL-HLT, 2019.
+3. Cui Y, Che W, Liu T, et al. Pre-training with Whole Word Masking for Chinese BERT[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2021.
+4. Petroni F, Rocktäschel T, Riedel S, et al. Language Models as Knowledge Bases?[C]. EMNLP-IJCNLP, 2019.
+5. Schick T, Schütze H. Exploiting Cloze Questions for Few Shot Text Classification and Natural Language Inference[C]. EACL, 2021.
+6. Gao T, Fisch A, Chen D. Making Pre-trained Language Models Better Few-shot Learners[C]. ACL-IJCNLP, 2021.
+7. Li X L, Liang P. Prefix-Tuning: Optimizing Continuous Prompts for Generation[C]. ACL-IJCNLP, 2021.
+8. Lester B, Al-Rfou R, Constant N. The Power of Scale for Parameter-Efficient Prompt Tuning[C]. EMNLP, 2021.
+9. Liu X, Ji K, Fu Y, et al. P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks[EB/OL]. arXiv:2110.07602, 2021.
+10. Houlsby N, Giurgiu A, Jastrzebski S, et al. Parameter-Efficient Transfer Learning for NLP[C]. ICML, 2019.
+11. Tan S, Zhang J. An empirical study of sentiment analysis for Chinese documents[J]. Expert Systems with Applications, 2008, 34(4): 2622–2629.
+12. Keung P, Lu Y, Szarvas G, et al. The Multilingual Amazon Reviews Corpus[C]. EMNLP, 2020: 4563–4570.
+13. tyqiangz. Multilingual Sentiment Datasets[CP/OL]. GitHub, 2022. commit 0f4d140251eda600db2be6ecd8f92dce454be2b7, Apache-2.0. <https://github.com/tyqiangz/multilingual-sentiment-datasets>.
 
 ---
 
@@ -406,7 +423,7 @@ E2 同样在第 2 个 epoch 取得最佳验证 Macro-F1（精确值 0.9449986250
 
 当前已实现 `src/prepare_dataset.py`（全局去重、跨 split 防泄漏和分层抽样）、`src/preprocess.py`、`src/dataset.py`、`src/train.py`、`src/prompt_train.py`、`src/plot_results.py`、`configs/baseline.yaml`、`configs/prompt.yaml`、`requirements.txt`。数据来源、Apache-2.0 许可证与固定上游提交见 `data/raw/README.md`；数据与运行命令见 README；新数据上的 E1/E2 结果、图表与日志均已重生成，结果来源为 `outputs/e1/result.json` 与 `outputs/e2/result.json`。
 
-## 附录 B 待确认事项清单
+## 附录 B 完成情况核对清单
 
 | 编号 | 事项 | 状态 |
 | --- | --- | --- |
@@ -418,4 +435,4 @@ E2 同样在第 2 个 epoch 取得最佳验证 Macro-F1（精确值 0.9449986250
 | 6 | 训练环境与超参数 | 已记录实际 CPU 环境、E1/E2 超参数、早停轮次与训练计时（见 4.5、5.1–5.4 节） |
 | 7 | 实验与结果填写 | 已完成：新数据 E1/E2 正式结果、图表、全文摘要与第 3–6 章均已更新 |
 | 8 | 后续可选工作 | 未开展：多种子重复实验、模板/标签词消融、逐样本预测与置信度导出、外部数据验证 |
-| 9 | 文献补充与核验 | 第 1 章文献综述部分仍待补充，本文件引用项需按学校格式最终核对 |
+| 9 | 文献补充与核验 | 已完成初稿：第 1 章三条线索文献综述与第 2 章理论均已填写；正式提交前仍需按学校格式核对引用信息 |
