@@ -46,13 +46,15 @@ Both E1 and E2 achieve their best validation Macro-F1 at epoch 2 (0.9380 and 0.9
 
 ### 1.3 国内外研究现状
 
-Vaswani 等提出的 Transformer 用自注意力替代循环结构，为大规模预训练语言模型提供了基础[1]。Devlin 等提出的 BERT 采用双向 Transformer 编码器和掩码语言模型（Masked Language Modeling，MLM）预训练目标，再以统一架构微调多种下游任务[2]。针对中文，Cui 等指出直接对字或子词随机掩码会割裂中文词语边界，于是提出全词掩码（Whole Word Masking）预训练，在保持语义单元完整性的同时提升了中文预训练模型的表现[3]。这些工作说明，预训练—微调范式能够把通用语言知识迁移到标注样本有限的任务，但全量微调需要更新整个模型。
+互联网商品评论情感分析长期受到关注。张紫琼等<sup><a href="#ref-1">[1]</a></sup>对互联网商品评论情感分析的研究进行了综述；王婷和杨文忠<sup><a href="#ref-2">[2]</a></sup>从文本情感分析方法的角度梳理了相关研究进展；Zhou<sup><a href="#ref-3">[3]</a></sup>围绕在线消费者评论开展了情感分析与机器学习分类研究；陈伍香等<sup><a href="#ref-4">[4]</a></sup>将多头注意力 LSTM 用于游客评论文本的情感识别。这些工作说明，评论情感分析已经从传统特征与分类器逐步拓展到注意力机制和深度学习模型，并广泛应用于不同类型的评论文本。
 
-在 Prompt 学习方面，Petroni 等发现预训练语言模型中的知识可以通过完形填空式提示被直接抽取[4]；Schick 与 Schütze 的 PET 将文本分类改写成掩码位置预测，用人工模板和标签词在不更新或少量更新参数的情况下实现小样本分类[5]；Gao 等提出 LM-BFF，进一步研究模板和示例的自动构造[6]。与离散的 Hard Prompt 不同，Li 与 Liang 的 Prefix-Tuning 在每层输入前引入可学习的连续前缀[7]，Lester 等的 Prompt Tuning 只在输入端学习软提示[8]，Liu 等的 P-Tuning v2 在各层加入可学习提示并在多尺度任务上验证其有效性[9]；Houlsby 等则通过适配器模块减少可训练参数[10]。这些研究为“用更少的任务特定参数适配预训练模型”提供了多条路线，但 Hard Prompt 的效果与开销仍取决于模板、标签词及实现方式，需要基于具体数据和任务做对照实验。
+随着预训练语言模型的发展，BERT 等模型成为文本情感分析的重要基础。顾梅花等<sup><a href="#ref-5">[5]</a></sup>提出 BERT 多层语义门控融合方法，用于古诗词问句意图识别，体现了 BERT 在中文特定领域文本理解中的迁移能力；刘明等<sup><a href="#ref-6">[6]</a></sup>从轻量级 BERT 到对话式 ChatGPT 讨论了大语言模型的教育应用原理、现状与挑战；Bai 等<sup><a href="#ref-7">[7]</a></sup>提出 MD-GCN，将注意力与多视图依赖图卷积网络结合用于方面级情感分析。相关研究为利用预训练语言模型解决文本分类与细粒度情感问题提供了方法参考。
 
-中文情感分析方面，Tan 与 Zhang 较早对中文文档的情感分类进行了实证研究，讨论了特征选择和分类器的表现[11]。中文电商评论通常较短、口语化强、表达含蓄，且可能包含转折、反讽和混合情感，因此词级特征、传统分类器和预训练模型在该任务上的表现有各自的研究价值。近年来公开多语言评论语料也为跨语言情感分析提供了统一基准，Keung 等发布的 Multilingual Amazon Reviews 语料覆盖多种语言，并提供星级评分作为弱监督标签[12]。公开语料仓库进一步将这些评论整理为三分类版本[13]，为可复现实验提供了便利。
+情感分析的应用场景也在不断扩展。姜富伟等<sup><a href="#ref-8">[8]</a></sup>研究了大语言模型、文本情绪与金融市场；刘舰等<sup><a href="#ref-16">[16]</a></sup>构建 BERT-VADER-LDA 闭环决策模型，研究新能源汽车用户群体的情感协同演化；党然等<sup><a href="#ref-17">[17]</a></sup>利用决策者历史评论开展代理意见群体共识酒店推荐；吕晓亚和刘芳<sup><a href="#ref-18">[18]</a></sup>研究了基于直觉模糊集的中文教学评价文本挖掘方法；吴江等<sup><a href="#ref-19">[19]</a></sup>基于 IPA 模型分析乡村旅游景区游客满意度；诸竹君等<sup><a href="#ref-20">[20]</a></sup>利用 BERT 语言模型研究服务型制造技术创新与企业劳动要素市场势力。上述研究表明，评论情感与文本挖掘方法已服务于金融、汽车、酒店推荐、教育评价、旅游和服务制造等多个领域。
 
-综上所述，预训练语言模型、Prompt 学习和中文情感分析已有丰富积累，但仍有以下问题值得在本科毕设中验证：在相同中文评论数据和基座上，人工模板加标签词映射的 Hard Prompt 是否能优于全量微调？其优势是否来自更均衡的错误分布？它是否真的减少可训练参数和训练时间？本文以可追溯、许可明确的公开语料和统一的实验口径对这些具体问题进行实证回答。
+在多模态情感分析方面，赵京胜等<sup><a href="#ref-9">[9]</a></sup>研究基于双重解耦表征学习的多模态情感分析；李根等<sup><a href="#ref-10">[10]</a></sup>提出文本主导与多任务协同的多模态情感分析方法；彭森炀等<sup><a href="#ref-11">[11]</a></sup>关注模态不确定性与跨模态冲突感知；杨力等<sup><a href="#ref-12">[12]</a></sup>提出面向多模态情感分析的文本语义引导多层次特征融合网络；刘远远等<sup><a href="#ref-13">[13]</a></sup>综述了复杂场景下的多模态情感分析算法；Cheikhi 与 Nfaoui<sup><a href="#ref-14">[14]</a></sup>提出面向阿拉伯语多模态情感分析的门控多模态 Transformer（GMT）；李浩君等<sup><a href="#ref-15">[15]</a></sup>研究语义引导下多层特征融合的在线学习弹幕情感识别。这些研究表明，文本情感分析正与多种模态、多任务和复杂场景结合，但单模态中文评论的预训练模型适配仍然需要针对具体任务进行实验比较。
+
+综上，已有研究为中文情感分析、预训练语言模型和深度学习方法提供了丰富基础，但仍有一些面向本课题的问题值得在统一口径下验证：在相同中文评论数据和基座上，Hard Prompt 微调与 BERT 全量微调的数值效果、错误分布和训练开销如何？其差异是否足以支持稳定结论？本文不提出新的情感分析模型，而是以许可明确、来源可追溯的公开中文评论数据和固定实验设置，对上述问题进行可复现的实证比较。
 
 ### 1.4 研究内容与目标
 
@@ -90,7 +92,7 @@ BERT 只使用 Transformer 的编码器部分，并在大规模无标注语料�
 
 中文没有天然的空格分词，早期 BERT 模型通常采用字级或 WordPiece 子词方式处理中文文本。Google 发布的 `bert-base-chinese` 是在中文维基百科等中文语料上训练的 BERT-base 模型，通常为 12 层 Transformer 编码器、隐藏维度 768、12 个注意力头、约 1.1 亿参数，词表覆盖大量汉字与子词。`bert-base-chinese` 被 Hugging Face、PaddleNLP 等生态广泛支持，便于复现实验，因此本文将其作为 E1 与 E2 的共享基座。
 
-全词掩码（Whole Word Masking，WWM）是中文预训练的重要改进。中文文本按 WordPiece 处理后，一个完整词语可能被拆成多个子词；若按原始 BERT 的做法以子词为单位随机掩码，同一个词可能仅部分字符被遮蔽，模型可借助剩余字符轻易还原，降低预训练难度。Cui 等提出的全词掩码在确定掩码位置时以完整词语为单位，将同一词的所有子词一并掩码，从而促使模型学习更高层的词语和语义表示[3]。需要注意，预训练掩码策略是模型发布时的属性，本文使用公开的 `bert-base-chinese` 权重，不重新进行预训练，也不对其进行结构修改；WWM 主要作为理解中文 BERT 预训练背景的相关工作介绍。
+全词掩码（Whole Word Masking，WWM）是中文预训练的一种重要策略。中文文本按 WordPiece 处理后，一个完整词语可能被拆成多个子词；若按子词为单位随机掩码，同一个词可能仅部分字符被遮蔽，模型可借助剩余字符较容易地还原，降低预训练难度。全词掩码以完整词语为单位确定掩码位置，将同一词的所有子词一并掩码，从而促使模型学习更高层的词语和语义表示。需要注意，预训练掩码策略是模型发布时的属性，本文使用公开的 `bert-base-chinese` 权重，不重新进行预训练，也不对其进行结构修改；WWM 主要作为理解中文 BERT 预训练背景的相关知识介绍。中文预训练模型已被用于古诗词问句意图识别等中文文本理解任务<sup><a href="#ref-5">[5]</a></sup>，而本文将其迁移到评论级情感极性分类。
 
 ### 2.3 Prompt 微调
 
@@ -115,7 +117,7 @@ Prompt 学习的基本思想是把下游任务改写成更接近语言模型预�
 
 ### 3.1 数据来源、许可与抽样
 
-本文实验数据来自 GitHub 上许可证明确的公开中文评论数据集。上游仓库为 `tyqiangz/multilingual-sentiment-datasets`（<https://github.com/tyqiangz/multilingual-sentiment-datasets>），仓库根目录采用 **Apache License 2.0**，本地许可证副本保存于 `data/raw/LICENSE_APACHE-2.0.txt`。本文固定使用提交 `0f4d140251eda600db2be6ecd8f92dce454be2b7` 下的 `data/chinese/` 中文子集，其 `source` 字段均为 `amazon_reviews_multi`，即多语言亚马逊评论语料的中文部分（原始语料见文献[12]）。聚合仓库 README 声明其仅汇总各原始数据集，版权归原作者所有，因此本文同时记录聚合仓库、固定提交、许可证与原始来源字段。
+本文实验数据来自 GitHub 上许可证明确的公开中文评论数据集。上游仓库为 `tyqiangz/multilingual-sentiment-datasets`（<https://github.com/tyqiangz/multilingual-sentiment-datasets>），仓库根目录采用 **Apache License 2.0**，本地许可证副本保存于 `data/raw/LICENSE_APACHE-2.0.txt`。本文固定使用提交 `0f4d140251eda600db2be6ecd8f92dce454be2b7` 下的 `data/chinese/` 中文子集，其 `source` 字段均为 `amazon_reviews_multi`，即多语言亚马逊评论语料的中文部分。聚合仓库 README 声明其仅汇总各原始数据集，版权归原作者所有，因此本文同时记录聚合仓库、固定提交、许可证与原始来源字段。
 
 上游中文子集共 126,000 条：`train.csv` 120,000 条、`valid.csv` 3,000 条、`test.csv` 3,000 条；三个划分内 `negative / neutral / positive` 各占三分之一，原始标签均衡。原始 `text,label,source` 三列中没有缺失值或空文本。检查发现原始数据存在同一文本重复以及跨划分重叠，因此本文新增 `src/prepare_dataset.py` 完成以下可复现的构建步骤（随机种子 42）：
 
@@ -401,21 +403,45 @@ E2 同样在第 2 个 epoch 取得最佳验证 Macro-F1（精确值 0.9449986250
 
 ## 参考文献
 
-> 以下为正文引用的方法文献与数据来源，已按正文引用顺序编号；正式提交前请按学校要求核对作者、卷期、页码及参考文献格式。
+<a id="ref-1"></a>1. 张紫琼,叶强,李一军. 互联网商品评论情感分析研究综述[J]. 管理科学学报, 2010, 13(6): 84-96.
 
-1. Vaswani A, Shazeer N, Parmar N, et al. Attention is All You Need[C]. Advances in Neural Information Processing Systems, 2017: 5998–6008.
-2. Devlin J, Chang M W, Lee K, et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding[C]. NAACL-HLT, 2019.
-3. Cui Y, Che W, Liu T, et al. Pre-training with Whole Word Masking for Chinese BERT[J]. IEEE/ACM Transactions on Audio, Speech, and Language Processing, 2021.
-4. Petroni F, Rocktäschel T, Riedel S, et al. Language Models as Knowledge Bases?[C]. EMNLP-IJCNLP, 2019.
-5. Schick T, Schütze H. Exploiting Cloze Questions for Few Shot Text Classification and Natural Language Inference[C]. EACL, 2021.
-6. Gao T, Fisch A, Chen D. Making Pre-trained Language Models Better Few-shot Learners[C]. ACL-IJCNLP, 2021.
-7. Li X L, Liang P. Prefix-Tuning: Optimizing Continuous Prompts for Generation[C]. ACL-IJCNLP, 2021.
-8. Lester B, Al-Rfou R, Constant N. The Power of Scale for Parameter-Efficient Prompt Tuning[C]. EMNLP, 2021.
-9. Liu X, Ji K, Fu Y, et al. P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks[EB/OL]. arXiv:2110.07602, 2021.
-10. Houlsby N, Giurgiu A, Jastrzebski S, et al. Parameter-Efficient Transfer Learning for NLP[C]. ICML, 2019.
-11. Tan S, Zhang J. An empirical study of sentiment analysis for Chinese documents[J]. Expert Systems with Applications, 2008, 34(4): 2622–2629.
-12. Keung P, Lu Y, Szarvas G, et al. The Multilingual Amazon Reviews Corpus[C]. EMNLP, 2020: 4563–4570.
-13. tyqiangz. Multilingual Sentiment Datasets[CP/OL]. GitHub, 2022. commit 0f4d140251eda600db2be6ecd8f92dce454be2b7, Apache-2.0. <https://github.com/tyqiangz/multilingual-sentiment-datasets>.
+<a id="ref-2"></a>2. 王婷,杨文忠. 文本情感分析方法研究综述[J]. 计算机工程与应用, 2021, 57(12): 11-24.
+
+<a id="ref-3"></a>3. Zhou X. Sentiment Analysis and Machine Learning-based Classification of Online Consumer Reviews[J]. Journal of Economics, Business and Management, 2026, 14(4).
+
+<a id="ref-4"></a>4. 陈伍香,彭宁康,袁帅,等. 基于多头注意力LSTM的游客评论文本情感识别方法[J]. 信息技术, 2026(10): 22-28+33.
+
+<a id="ref-5"></a>5. 顾梅花,姚桂萍,傅宏欧青. BERT多层语义门控融合下古诗词问句意图识别方法[J/OL]. 西安工程大学学报, 1-9.
+
+<a id="ref-6"></a>6. 刘明,吴忠明,廖剑,等. 大语言模型的教育应用：原理、现状与挑战——从轻量级BERT到对话式ChatGPT[J]. 现代教育技术, 2023, 33(8): 19-28.
+
+<a id="ref-7"></a>7. Bai C, Chen Y, Mo J, et al. MD-GCN: Attention-fused multi-view dependency graph convolutional network for aspect-based sentiment analysis[J]. Information Sciences, 2027, 761: 124159.
+
+<a id="ref-8"></a>8. 姜富伟,刘雨旻,孟令超. 大语言模型、文本情绪与金融市场[J]. 管理世界, 2024, 40(8): 42-64.
+
+<a id="ref-9"></a>9. 赵京胜,张瑞奇,符淮俊,等. 基于双重解耦表征学习的多模态情感分析[J/OL]. 计算机工程与应用, 1-14.
+
+<a id="ref-10"></a>10. 李根,秦杰,罗婷,等. 基于文本主导与多任务协同的多模态情感分析[J/OL]. 计算机科学, 1-16.
+
+<a id="ref-11"></a>11. 彭森炀,何庆,杜逆索,等. 基于模态不确定性与跨模态冲突感知的多模态情感分析[J/OL]. 计算机系统应用, 1-13.
+
+<a id="ref-12"></a>12. 杨力,姜春雨,文腾,等. 面向多模态情感分析的文本语义引导多层次特征融合网络[J/OL]. 计算机工程与科学, 1-11.
+
+<a id="ref-13"></a>13. 刘远远,余丽琴,王胜士,等. 复杂场景下多模态情感分析算法综述[J/OL]. 计算机科学与探索, 1-24.
+
+<a id="ref-14"></a>14. Cheikhi B A, Nfaoui H E. GMT: A gated multimodal transformer for Arabic multimodal sentiment analysis[J]. Advanced Engineering Informatics, 2027, 77(P4): 105414.
+
+<a id="ref-15"></a>15. 李浩君,汪楠,黄土高坡,等. 语义引导下多层特征融合的在线学习弹幕情感识别研究[J/OL]. 浙江工业大学学报, 1-12.
+
+<a id="ref-16"></a>16. 刘舰,程祖超,陈谷雨. 基于BERT-VADER-LDA闭环决策模型的新能源汽车用户群体情感协同演化研究[J/OL]. 智能计算机与应用, 1-7.
+
+<a id="ref-17"></a>17. 党然,刘培德,王鹏. 基于决策者历史评论的代理意见群体共识酒店推荐方法[J/OL]. 中国管理科学, 1-14.
+
+<a id="ref-18"></a>18. 吕晓亚,刘芳. 基于直觉模糊集的中文教学评价文本挖掘方法研究[J]. 内江师范学院学报, 2026, 41(10): 121-126.
+
+<a id="ref-19"></a>19. 吴江,李秋贝,胡忠义,等. 基于IPA模型的乡村旅游景区游客满意度分析[J]. 数据分析与知识发现, 2023, 7(7): 89-99.
+
+<a id="ref-20"></a>20. 诸竹君,谢然成,郭志芳,等. 服务型制造技术创新与企业劳动要素市场势力——基于BERT语言模型的微观证据[J]. 中国工业经济, 2023(12): 135-152.
 
 ---
 
@@ -435,4 +461,4 @@ E2 同样在第 2 个 epoch 取得最佳验证 Macro-F1（精确值 0.9449986250
 | 6 | 训练环境与超参数 | 已记录实际 CPU 环境、E1/E2 超参数、早停轮次与训练计时（见 4.5、5.1–5.4 节） |
 | 7 | 实验与结果填写 | 已完成：新数据 E1/E2 正式结果、图表、全文摘要与第 3–6 章均已更新 |
 | 8 | 后续可选工作 | 未开展：多种子重复实验、模板/标签词消融、逐样本预测与置信度导出、外部数据验证 |
-| 9 | 文献补充与核验 | 已完成初稿：第 1 章三条线索文献综述与第 2 章理论均已填写；正式提交前仍需按学校格式核对引用信息 |
+| 9 | 文献补充与核验 | 已完成初稿：参考文献采用指定的 20 条，正文以上角标标注并可点击跳转；正式提交前仍需按学校格式核对引用信息 |
