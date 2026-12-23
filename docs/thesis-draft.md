@@ -403,45 +403,45 @@ E2 同样在第 2 个 epoch 取得最佳验证 Macro-F1（精确值 0.9449986250
 
 ## 参考文献
 
-<a id="ref-1"></a>1. 张紫琼,叶强,李一军. 互联网商品评论情感分析研究综述[J]. 管理科学学报, 2010, 13(6): 84-96.
+<a id="ref-1"></a>[1] 张紫琼,叶强,李一军. 互联网商品评论情感分析研究综述[J]. 管理科学学报, 2010, 13(6): 84-96.
 
-<a id="ref-2"></a>2. 王婷,杨文忠. 文本情感分析方法研究综述[J]. 计算机工程与应用, 2021, 57(12): 11-24.
+<a id="ref-2"></a>[2] 王婷,杨文忠. 文本情感分析方法研究综述[J]. 计算机工程与应用, 2021, 57(12): 11-24.
 
-<a id="ref-3"></a>3. Zhou X. Sentiment Analysis and Machine Learning-based Classification of Online Consumer Reviews[J]. Journal of Economics, Business and Management, 2026, 14(4).
+<a id="ref-3"></a>[3] Zhou X. Sentiment Analysis and Machine Learning-based Classification of Online Consumer Reviews[J]. Journal of Economics, Business and Management, 2026, 14(4).
 
-<a id="ref-4"></a>4. 陈伍香,彭宁康,袁帅,等. 基于多头注意力LSTM的游客评论文本情感识别方法[J]. 信息技术, 2026(10): 22-28+33.
+<a id="ref-4"></a>[4] 陈伍香,彭宁康,袁帅,等. 基于多头注意力LSTM的游客评论文本情感识别方法[J]. 信息技术, 2026(10): 22-28+33.
 
-<a id="ref-5"></a>5. 顾梅花,姚桂萍,傅宏欧青. BERT多层语义门控融合下古诗词问句意图识别方法[J/OL]. 西安工程大学学报, 1-9.
+<a id="ref-5"></a>[5] 顾梅花,姚桂萍,傅宏欧青. BERT多层语义门控融合下古诗词问句意图识别方法[J/OL]. 西安工程大学学报, 1-9.
 
-<a id="ref-6"></a>6. 刘明,吴忠明,廖剑,等. 大语言模型的教育应用：原理、现状与挑战——从轻量级BERT到对话式ChatGPT[J]. 现代教育技术, 2023, 33(8): 19-28.
+<a id="ref-6"></a>[6] 刘明,吴忠明,廖剑,等. 大语言模型的教育应用：原理、现状与挑战——从轻量级BERT到对话式ChatGPT[J]. 现代教育技术, 2023, 33(8): 19-28.
 
-<a id="ref-7"></a>7. Bai C, Chen Y, Mo J, et al. MD-GCN: Attention-fused multi-view dependency graph convolutional network for aspect-based sentiment analysis[J]. Information Sciences, 2027, 761: 124159.
+<a id="ref-7"></a>[7] Bai C, Chen Y, Mo J, et al. MD-GCN: Attention-fused multi-view dependency graph convolutional network for aspect-based sentiment analysis[J]. Information Sciences, 2027, 761: 124159.
 
-<a id="ref-8"></a>8. 姜富伟,刘雨旻,孟令超. 大语言模型、文本情绪与金融市场[J]. 管理世界, 2024, 40(8): 42-64.
+<a id="ref-8"></a>[8] 姜富伟,刘雨旻,孟令超. 大语言模型、文本情绪与金融市场[J]. 管理世界, 2024, 40(8): 42-64.
 
-<a id="ref-9"></a>9. 赵京胜,张瑞奇,符淮俊,等. 基于双重解耦表征学习的多模态情感分析[J/OL]. 计算机工程与应用, 1-14.
+<a id="ref-9"></a>[9] 赵京胜,张瑞奇,符淮俊,等. 基于双重解耦表征学习的多模态情感分析[J/OL]. 计算机工程与应用, 1-14.
 
-<a id="ref-10"></a>10. 李根,秦杰,罗婷,等. 基于文本主导与多任务协同的多模态情感分析[J/OL]. 计算机科学, 1-16.
+<a id="ref-10"></a>[10] 李根,秦杰,罗婷,等. 基于文本主导与多任务协同的多模态情感分析[J/OL]. 计算机科学, 1-16.
 
-<a id="ref-11"></a>11. 彭森炀,何庆,杜逆索,等. 基于模态不确定性与跨模态冲突感知的多模态情感分析[J/OL]. 计算机系统应用, 1-13.
+<a id="ref-11"></a>[11] 彭森炀,何庆,杜逆索,等. 基于模态不确定性与跨模态冲突感知的多模态情感分析[J/OL]. 计算机系统应用, 1-13.
 
-<a id="ref-12"></a>12. 杨力,姜春雨,文腾,等. 面向多模态情感分析的文本语义引导多层次特征融合网络[J/OL]. 计算机工程与科学, 1-11.
+<a id="ref-12"></a>[12] 杨力,姜春雨,文腾,等. 面向多模态情感分析的文本语义引导多层次特征融合网络[J/OL]. 计算机工程与科学, 1-11.
 
-<a id="ref-13"></a>13. 刘远远,余丽琴,王胜士,等. 复杂场景下多模态情感分析算法综述[J/OL]. 计算机科学与探索, 1-24.
+<a id="ref-13"></a>[13] 刘远远,余丽琴,王胜士,等. 复杂场景下多模态情感分析算法综述[J/OL]. 计算机科学与探索, 1-24.
 
-<a id="ref-14"></a>14. Cheikhi B A, Nfaoui H E. GMT: A gated multimodal transformer for Arabic multimodal sentiment analysis[J]. Advanced Engineering Informatics, 2027, 77(P4): 105414.
+<a id="ref-14"></a>[14] Cheikhi B A, Nfaoui H E. GMT: A gated multimodal transformer for Arabic multimodal sentiment analysis[J]. Advanced Engineering Informatics, 2027, 77(P4): 105414.
 
-<a id="ref-15"></a>15. 李浩君,汪楠,黄土高坡,等. 语义引导下多层特征融合的在线学习弹幕情感识别研究[J/OL]. 浙江工业大学学报, 1-12.
+<a id="ref-15"></a>[15] 李浩君,汪楠,黄土高坡,等. 语义引导下多层特征融合的在线学习弹幕情感识别研究[J/OL]. 浙江工业大学学报, 1-12.
 
-<a id="ref-16"></a>16. 刘舰,程祖超,陈谷雨. 基于BERT-VADER-LDA闭环决策模型的新能源汽车用户群体情感协同演化研究[J/OL]. 智能计算机与应用, 1-7.
+<a id="ref-16"></a>[16] 刘舰,程祖超,陈谷雨. 基于BERT-VADER-LDA闭环决策模型的新能源汽车用户群体情感协同演化研究[J/OL]. 智能计算机与应用, 1-7.
 
-<a id="ref-17"></a>17. 党然,刘培德,王鹏. 基于决策者历史评论的代理意见群体共识酒店推荐方法[J/OL]. 中国管理科学, 1-14.
+<a id="ref-17"></a>[17] 党然,刘培德,王鹏. 基于决策者历史评论的代理意见群体共识酒店推荐方法[J/OL]. 中国管理科学, 1-14.
 
-<a id="ref-18"></a>18. 吕晓亚,刘芳. 基于直觉模糊集的中文教学评价文本挖掘方法研究[J]. 内江师范学院学报, 2026, 41(10): 121-126.
+<a id="ref-18"></a>[18] 吕晓亚,刘芳. 基于直觉模糊集的中文教学评价文本挖掘方法研究[J]. 内江师范学院学报, 2026, 41(10): 121-126.
 
-<a id="ref-19"></a>19. 吴江,李秋贝,胡忠义,等. 基于IPA模型的乡村旅游景区游客满意度分析[J]. 数据分析与知识发现, 2023, 7(7): 89-99.
+<a id="ref-19"></a>[19] 吴江,李秋贝,胡忠义,等. 基于IPA模型的乡村旅游景区游客满意度分析[J]. 数据分析与知识发现, 2023, 7(7): 89-99.
 
-<a id="ref-20"></a>20. 诸竹君,谢然成,郭志芳,等. 服务型制造技术创新与企业劳动要素市场势力——基于BERT语言模型的微观证据[J]. 中国工业经济, 2023(12): 135-152.
+<a id="ref-20"></a>[20] 诸竹君,谢然成,郭志芳,等. 服务型制造技术创新与企业劳动要素市场势力——基于BERT语言模型的微观证据[J]. 中国工业经济, 2023(12): 135-152.
 
 ---
 
